@@ -316,6 +316,18 @@ export const AUDIT_ACTION = {
   // Client Accounts (Cuenta Corriente)
   ACCOUNT_MOVEMENT_CREATED: 'account.movement_created',
   ACCOUNT_STATEMENT_GENERATED: 'account.statement_generated',
+
+  // SAT Blacklists
+  SAT_BLACKLIST_ENTRY_IMPORTED: 'sat_blacklist.entry_imported',
+  SAT_BLACKLIST_ENTRY_DELETED: 'sat_blacklist.entry_deleted',
+  SAT_BLACKLIST_CHECKED: 'sat_blacklist.checked',
+
+  // NOMs
+  NOM_CREATED: 'nom.created',
+  NOM_UPDATED: 'nom.updated',
+  NOM_DELETED: 'nom.deleted',
+  NOM_FRACTION_LINKED: 'nom.fraction_linked',
+  NOM_FRACTION_UNLINKED: 'nom.fraction_unlinked',
 } as const;
 
 export type AuditAction = (typeof AUDIT_ACTION)[keyof typeof AUDIT_ACTION];

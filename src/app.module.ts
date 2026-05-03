@@ -66,6 +66,11 @@ import { ClientAccountsModule } from './modules/client-accounts/client-accounts.
 import { ExchangeRatesModule } from './modules/exchange-rates/exchange-rates.module.js';
 import { BlogModule } from './modules/blog/blog.module.js';
 import { BillingOverridesModule } from './modules/billing-overrides/billing-overrides.module.js';
+import { ShipmentsModule } from './modules/shipments/shipments.module.js';
+import { CustomsPatentsModule } from './modules/customs-patents/customs-patents.module.js';
+import { TradeAgreementsModule } from './modules/trade-agreements/trade-agreements.module.js';
+import { SatBlacklistsModule } from './modules/sat-blacklists/sat-blacklists.module.js';
+import { NomsModule } from './modules/noms/noms.module.js';
 
 @Module({
   imports: [
@@ -170,6 +175,11 @@ import { BillingOverridesModule } from './modules/billing-overrides/billing-over
     ExchangeRatesModule,
     BlogModule,
     BillingOverridesModule,
+    ShipmentsModule,
+    CustomsPatentsModule,
+    TradeAgreementsModule,
+    SatBlacklistsModule,
+    NomsModule,
     HealthModule,
   ],
   providers: [],

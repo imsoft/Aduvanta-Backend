@@ -152,3 +152,9 @@ export * from './system-announcements.schema';
 
 // Blog posts (public blog with admin management)
 export * from './blog-posts.schema';
+
+// SAT blacklists (listas negras del SAT — Art. 69, 69-B, CSD cancelados)
+export * from './sat-blacklists.schema.js';
+
+// NOMs (Normas Oficiales Mexicanas y su vinculación con fracciones arancelarias)
+export * from './noms.schema.js';

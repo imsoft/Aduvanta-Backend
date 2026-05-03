@@ -317,6 +317,17 @@ export const PERMISSION = {
   // Client Accounts (Cuenta Corriente)
   CLIENT_ACCOUNTS_READ: 'client_accounts.read',
   CLIENT_ACCOUNTS_WRITE: 'client_accounts.write',
+
+  // SAT Blacklists (Listas negras)
+  SAT_BLACKLISTS_READ: 'sat_blacklists.read',
+  SAT_BLACKLISTS_IMPORT: 'sat_blacklists.import',
+  SAT_BLACKLISTS_CHECK: 'sat_blacklists.check',
+
+  // NOMs (Normas Oficiales Mexicanas)
+  NOMS_READ: 'noms.read',
+  NOMS_CREATE: 'noms.create',
+  NOMS_UPDATE: 'noms.update',
+  NOMS_DELETE: 'noms.delete',
 } as const;
 
 export type Permission = (typeof PERMISSION)[keyof typeof PERMISSION];
