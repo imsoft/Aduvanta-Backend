@@ -1,6 +1,11 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Resend } from 'resend';
 import { AppConfigService } from '../../config/config.service.js';
+import { escapeHtml } from './email-html.util.js';
+import {
+  renderPrimaryButton,
+  renderTransactionalShell,
+} from './transactional-email.layout.js';
 
 /**
  * Transactional email sender backed by Resend. If `RESEND_API_KEY` is not
@@ -27,6 +32,19 @@ export class EmailService {
 
   isConfigured(): boolean {
     return this.client !== null;
+  }
+
+  private siteUrl(): string {
+    return this.config.get('FRONTEND_URL').replace(/\/$/, '');
+  }
+
+  /**
+   * Logo shown in email header; must load over HTTPS in production so inbox clients display it.
+   */
+  private brandLogoUrl(): string {
+    const override = this.config.get('EMAIL_BRAND_LOGO_URL');
+    if (override) return override;
+    return `${this.siteUrl()}/brand/aduvanta-light.png`;
   }
 
   async send(params: {
@@ -56,9 +74,9 @@ export class EmailService {
         this.logger.error({ error, to: params.to }, 'Failed to send email');
         throw new Error(`Email delivery failed: ${error.message}`);
       }
-    } catch (err) {
-      this.logger.error({ err, to: params.to }, 'Failed to send email');
-      throw err;
+    } catch (error: unknown) {
+      this.logger.error({ err: error, to: params.to }, 'Failed to send email');
+      throw error;
     }
   }
 
@@ -67,19 +85,27 @@ export class EmailService {
     userName: string;
     resetUrl: string;
   }): Promise<void> {
-    const html = `
-      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px">
-        <h1 style="margin:0 0 16px;font-size:20px">Restablecer contraseña</h1>
-        <p>Hola ${escapeHtml(params.userName)},</p>
-        <p>Recibimos una solicitud para restablecer la contraseña de tu cuenta en Aduvanta.</p>
-        <p>
-          <a href="${params.resetUrl}" style="display:inline-block;background:#0f172a;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">
-            Restablecer contraseña
-          </a>
-        </p>
-        <p style="color:#64748b;font-size:14px">Si no fuiste tú, puedes ignorar este correo. El enlace caducará en 1 hora.</p>
-      </div>
+    const siteUrl = this.siteUrl();
+    const inner = `
+      <h1 style="margin:0 0 18px;font-size:22px;font-weight:700;color:#03035e;letter-spacing:-0.02em;">
+        Restablecer contraseña
+      </h1>
+      <p style="margin:0 0 12px;">Hola ${escapeHtml(params.userName)},</p>
+      <p style="margin:0 0 8px;">
+        Recibimos una solicitud para restablecer la contraseña de tu cuenta en <strong>Aduvanta</strong>.
+      </p>
+      <p style="margin:0 0 8px;">Usa el botón para crear una contraseña nueva:</p>
+      ${renderPrimaryButton(params.resetUrl, 'Restablecer contraseña')}
+      <p style="margin:16px 0 0;color:#635d69;font-size:14px;line-height:1.55;">
+        Si no fuiste tú, puedes ignorar este correo. El enlace caduca en 1 hora.
+      </p>
     `;
+    const html = renderTransactionalShell({
+      preheader: 'Restablece tu contraseña de Aduvanta',
+      logoUrl: this.brandLogoUrl(),
+      siteUrl,
+      innerHtml: inner,
+    });
     await this.send({
       to: params.to,
       subject: 'Restablece tu contraseña de Aduvanta',
@@ -92,34 +118,30 @@ export class EmailService {
     userName: string;
     verifyUrl: string;
   }): Promise<void> {
-    const html = `
-      <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:24px">
-        <h1 style="margin:0 0 16px;font-size:20px">Verifica tu correo</h1>
-        <p>Hola ${escapeHtml(params.userName)}, bienvenido a Aduvanta.</p>
-        <p>Para activar tu cuenta, verifica tu correo electrónico:</p>
-        <p>
-          <a href="${params.verifyUrl}" style="display:inline-block;background:#0f172a;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none">
-            Verificar correo
-          </a>
-        </p>
-        <p style="color:#64748b;font-size:14px">Si no creaste esta cuenta, ignora este correo.</p>
-      </div>
+    const siteUrl = this.siteUrl();
+    const inner = `
+      <h1 style="margin:0 0 18px;font-size:22px;font-weight:700;color:#03035e;letter-spacing:-0.02em;">
+        Verifica tu correo
+      </h1>
+      <p style="margin:0 0 12px;">Hola ${escapeHtml(params.userName)}, bienvenido a <strong>Aduvanta</strong>.</p>
+      <p style="margin:0 0 8px;">Para activar tu cuenta, confirma tu correo electrónico:</p>
+      ${renderPrimaryButton(params.verifyUrl, 'Verificar correo')}
+      <p style="margin:16px 0 0;color:#635d69;font-size:14px;line-height:1.55;">
+        Si no creaste esta cuenta, ignora este mensaje.
+      </p>
     `;
+    const html = renderTransactionalShell({
+      preheader: 'Verifica tu correo en Aduvanta',
+      logoUrl: this.brandLogoUrl(),
+      siteUrl,
+      innerHtml: inner,
+    });
     await this.send({
       to: params.to,
       subject: 'Verifica tu correo en Aduvanta',
       html,
     });
   }
-}
-
-function escapeHtml(raw: string): string {
-  return raw
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
 }
 
 function stripHtml(html: string): string {

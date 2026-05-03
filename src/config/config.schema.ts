@@ -64,6 +64,8 @@ export const configSchema = z.preprocess(
     STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
     STRIPE_PUBLISHABLE_KEY: z.string().min(1).optional(),
     FRONTEND_URL: z.string().url().default('http://localhost:3001'),
+    /** Opcional: logo absoluto para correos (CDN). Si no se define, se usa FRONTEND_URL + /brand/aduvanta-light.png */
+    EMAIL_BRAND_LOGO_URL: z.string().url().optional(),
     // S3-compatible object storage
     S3_BUCKET: z.string().optional(),
     S3_REGION: z.string().optional(),
