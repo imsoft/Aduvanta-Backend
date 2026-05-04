@@ -17,12 +17,14 @@ import { Session } from '../../common/decorators/session.decorator.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import type { ActiveSession } from '../../common/types/session.types.js';
 import { PERMISSION } from '../permissions/permission.codes.js';
+import { PlanEnforcementGuard } from '../../common/guards/plan-enforcement.guard.js';
+import { PlanLimit } from '../../common/decorators/plan-limit.decorator.js';
 import { InviteMemberDto } from './dto/invite-member.dto.js';
 import { UpdateMemberRoleDto } from './dto/update-member-role.dto.js';
 import { MembershipsService } from './memberships.service.js';
 
 @Controller('memberships')
-@UseGuards(AuthGuard, PermissionsGuard)
+@UseGuards(AuthGuard, PermissionsGuard, PlanEnforcementGuard)
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
 
@@ -34,6 +36,7 @@ export class MembershipsController {
 
   @Post()
   @RequirePermission(PERMISSION.MEMBERS_INVITE)
+  @PlanLimit('users')
   async invite(
     @Headers('x-organization-id') organizationId: string,
     @Body() dto: InviteMemberDto,

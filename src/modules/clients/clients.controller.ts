@@ -18,13 +18,15 @@ import { Session } from '../../common/decorators/session.decorator.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import type { ActiveSession } from '../../common/types/session.types.js';
 import { PERMISSION } from '../permissions/permission.codes.js';
+import { PlanEnforcementGuard } from '../../common/guards/plan-enforcement.guard.js';
+import { PlanLimit } from '../../common/decorators/plan-limit.decorator.js';
 import { ClientsService } from './clients.service.js';
 import { CreateClientDto } from './dto/create-client.dto.js';
 import { UpdateClientDto } from './dto/update-client.dto.js';
 import { ListClientsDto } from './dto/list-clients.dto.js';
 
 @Controller('clients')
-@UseGuards(AuthGuard, PermissionsGuard)
+@UseGuards(AuthGuard, PermissionsGuard, PlanEnforcementGuard)
 export class ClientsController {
   constructor(private readonly clientsService: ClientsService) {}
 
@@ -39,6 +41,7 @@ export class ClientsController {
 
   @Post()
   @RequirePermission(PERMISSION.CLIENTS_CREATE)
+  @PlanLimit('clients')
   async create(
     @Headers('x-organization-id') organizationId: string,
     @Body() dto: CreateClientDto,

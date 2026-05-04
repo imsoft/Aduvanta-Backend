@@ -23,6 +23,8 @@ import { Idempotent } from '../../common/idempotency/idempotency.decorator.js';
 import { RateLimitGuard } from '../../common/rate-limit/rate-limit.guard.js';
 import { IdempotencyGuard } from '../../common/idempotency/idempotency.guard.js';
 import { AbuseDetectionGuard } from '../../common/abuse-detection/abuse-detection.guard.js';
+import { PlanEnforcementGuard } from '../../common/guards/plan-enforcement.guard.js';
+import { PlanLimit } from '../../common/decorators/plan-limit.decorator.js';
 import { OperationsService } from './operations.service.js';
 import { CreateOperationDto } from './dto/create-operation.dto.js';
 import { UpdateOperationDto } from './dto/update-operation.dto.js';
@@ -38,6 +40,7 @@ import { AssignOperationDto } from './dto/assign-operation.dto.js';
   RateLimitGuard,
   IdempotencyGuard,
   PermissionsGuard,
+  PlanEnforcementGuard,
 )
 export class OperationsController {
   constructor(private readonly operationsService: OperationsService) {}
@@ -54,6 +57,7 @@ export class OperationsController {
   @Post()
   @Idempotent(10000)
   @RequirePermission(PERMISSION.OPERATIONS_CREATE)
+  @PlanLimit('operations')
   async create(
     @Headers('x-organization-id') organizationId: string,
     @Body() dto: CreateOperationDto,

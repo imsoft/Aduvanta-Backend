@@ -18,13 +18,15 @@ import { Session } from '../../common/decorators/session.decorator.js';
 import { RequirePermission } from '../../common/decorators/require-permission.decorator.js';
 import type { ActiveSession } from '../../common/types/session.types.js';
 import { PERMISSION } from '../permissions/permission.codes.js';
+import { PlanEnforcementGuard } from '../../common/guards/plan-enforcement.guard.js';
+import { PlanLimit } from '../../common/decorators/plan-limit.decorator.js';
 import { IntegrationsService } from './integrations.service.js';
 import { CreateIntegrationDto } from './dto/create-integration.dto.js';
 import { UpdateIntegrationDto } from './dto/update-integration.dto.js';
 import { ListIntegrationsDto } from './dto/list-integrations.dto.js';
 
 @Controller('integrations')
-@UseGuards(AuthGuard, PermissionsGuard)
+@UseGuards(AuthGuard, PermissionsGuard, PlanEnforcementGuard)
 export class IntegrationsController {
   constructor(private readonly integrationsService: IntegrationsService) {}
 
@@ -39,6 +41,7 @@ export class IntegrationsController {
 
   @Post()
   @RequirePermission(PERMISSION.INTEGRATIONS_MANAGE)
+  @PlanLimit('integrations')
   async create(
     @Headers('x-organization-id') organizationId: string,
     @Body() dto: CreateIntegrationDto,
