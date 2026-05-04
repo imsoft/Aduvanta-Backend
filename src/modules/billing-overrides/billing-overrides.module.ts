@@ -8,6 +8,6 @@ import { BillingOverridesController } from './billing-overrides.controller.js';
   imports: [AuthModule],
   providers: [BillingOverridesRepository, BillingOverridesService],
   controllers: [BillingOverridesController],
-  exports: [BillingOverridesService],
+  exports: [BillingOverridesService, BillingOverridesRepository],
 })
 export class BillingOverridesModule {}

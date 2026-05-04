@@ -248,6 +248,49 @@ export class StripeService {
     }
   }
 
+  // --- Payment methods ---
+
+  async listPaymentMethods(customerId: string): Promise<
+    {
+      id: string;
+      brand: string;
+      last4: string;
+      expMonth: number;
+      expYear: number;
+      isDefault: boolean;
+    }[]
+  > {
+    const client = this.assertConfigured();
+
+    try {
+      const [methods, customer] = await Promise.all([
+        client.paymentMethods.list({ customer: customerId, type: 'card' }),
+        client.customers.retrieve(customerId),
+      ]);
+
+      const defaultMethodId =
+        !customer.deleted &&
+        typeof customer.invoice_settings?.default_payment_method === 'string'
+          ? customer.invoice_settings.default_payment_method
+          : null;
+
+      return methods.data.map((pm) => ({
+        id: pm.id,
+        brand: pm.card?.brand ?? 'unknown',
+        last4: pm.card?.last4 ?? '****',
+        expMonth: pm.card?.exp_month ?? 0,
+        expYear: pm.card?.exp_year ?? 0,
+        isDefault: pm.id === defaultMethodId,
+      }));
+    } catch (error) {
+      this.logger.error(
+        { error, customerId },
+        'Failed to list payment methods',
+      );
+      throw this.wrapStripeError(error);
+    }
+  }
+
   // --- Price management ---
 
   async listPrices(productId: string): Promise<Stripe.Price[]> {

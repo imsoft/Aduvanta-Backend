@@ -10,6 +10,7 @@ import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { SubscriptionsRepository } from '../../modules/subscriptions/subscriptions.repository.js';
 import { UsageService } from '../../modules/usage/usage.service.js';
+import { BillingOverridesRepository } from '../../modules/billing-overrides/billing-overrides.repository.js';
 import {
   PLAN_LIMIT_KEY,
   type PlanLimitResource,
@@ -32,6 +33,7 @@ const RESOURCE_TO_LIMIT_KEY: Record<PlanLimitResource, string> = {
  * session and organization context are already available.
  *
  * Behaviour:
+ * - Active billing override (isFree = true): always allowed, skip all checks
  * - ACTIVE / TRIALING: allowed, then check usage limits if @PlanLimit is set
  * - PAST_DUE within grace period: allowed, then check usage limits
  * - PAST_DUE past grace period: denied
@@ -47,6 +49,7 @@ export class PlanEnforcementGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly subscriptionsRepository: SubscriptionsRepository,
     private readonly usageService: UsageService,
+    private readonly billingOverridesRepository: BillingOverridesRepository,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -59,6 +62,27 @@ export class PlanEnforcementGuard implements CanActivate {
         'PlanEnforcementGuard: no organizationId found, allowing request (fail open)',
       );
       return true;
+    }
+
+    // Billing override: isFree orgs bypass all subscription and limit checks.
+    try {
+      const override =
+        await this.billingOverridesRepository.findByOrganization(organizationId);
+      if (
+        override?.isFree &&
+        (!override.validUntil || new Date() <= override.validUntil)
+      ) {
+        this.logger.log(
+          { organizationId },
+          'PlanEnforcementGuard: active free override, bypassing checks',
+        );
+        return true;
+      }
+    } catch (error) {
+      this.logger.warn(
+        { organizationId, error },
+        'PlanEnforcementGuard: failed to query billing override, continuing',
+      );
     }
 
     let subscriptionResult: Awaited<

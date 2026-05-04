@@ -28,6 +28,14 @@ export class SubscriptionsController {
     return this.subscriptionsService.listPlans();
   }
 
+  @Get('subscriptions/payment-methods')
+  @RequirePermission(PERMISSION.BILLING_READ)
+  async getPaymentMethods(
+    @Headers('x-organization-id') organizationId: string,
+  ) {
+    return this.subscriptionsService.getPaymentMethods(organizationId);
+  }
+
   @Get('subscriptions/my')
   @RequirePermission(PERMISSION.BILLING_READ)
   async getMySubscription(

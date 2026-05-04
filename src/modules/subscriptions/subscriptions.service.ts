@@ -347,6 +347,20 @@ export class SubscriptionsService {
     };
   }
 
+  async getPaymentMethods(organizationId: string) {
+    const [org] = await this.db
+      .select({ stripeCustomerId: organizations.stripeCustomerId })
+      .from(organizations)
+      .where(eq(organizations.id, organizationId))
+      .limit(1);
+
+    if (!org?.stripeCustomerId) {
+      return [];
+    }
+
+    return this.stripeService.listPaymentMethods(org.stripeCustomerId);
+  }
+
   // --- Private helpers ---
 
   private async ensureStripeCustomer(
