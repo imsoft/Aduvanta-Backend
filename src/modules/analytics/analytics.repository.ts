@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { eq, and, desc, gte, lte, sql } from 'drizzle-orm';
+import { eq, and, desc, gte, lte, sql, notInArray } from 'drizzle-orm';
 import { DATABASE, type Database } from '../../database/database.module.js';
 import {
   savedReports,
@@ -214,7 +214,7 @@ export class AnalyticsRepository {
         .where(
           and(
             eq(operations.organizationId, organizationId),
-            sql`${operations.status} NOT IN ('COMPLETED', 'CANCELLED', 'ARCHIVED')`,
+            notInArray(operations.status, ['COMPLETED', 'CANCELLED']),
           ),
         ),
 
