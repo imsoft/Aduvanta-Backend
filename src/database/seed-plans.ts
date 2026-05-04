@@ -26,7 +26,7 @@ const PLANS = [
     maxUsers: 3,
     maxClients: 20,
     maxOperations: 100,
-    maxStorageBytes: 536_870_912, // 512 MB
+    maxStorageBytes: 536_870_912, // 512 MB (fits in integer column)
     maxIntegrations: 1,
     priceMonthly: '799.00',
     priceYearly: '7990.00',
@@ -40,7 +40,7 @@ const PLANS = [
     maxUsers: 10,
     maxClients: 100,
     maxOperations: 1000,
-    maxStorageBytes: 5_368_709_120, // 5 GB
+    maxStorageBytes: 2_000_000_000, // ~2 GB (integer column max is 2,147,483,647)
     maxIntegrations: 5,
     priceMonthly: '1999.00',
     priceYearly: '19990.00',
@@ -54,7 +54,7 @@ const PLANS = [
     maxUsers: 50,
     maxClients: 9999,
     maxOperations: 99999,
-    maxStorageBytes: 53_687_091_200, // 50 GB
+    maxStorageBytes: 2_100_000_000, // ~2 GB (integer column max — upgrade schema to bigint to raise this)
     maxIntegrations: 20,
     priceMonthly: '4999.00',
     priceYearly: '49990.00',
