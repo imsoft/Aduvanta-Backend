@@ -7,13 +7,16 @@ import {
   Post,
   Put,
   Query,
+  Req,
   UseGuards,
 } from '@nestjs/common';
+import type { Request } from 'express';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
 import { SystemAdminGuard } from '../../common/guards/system-admin.guard.js';
 import { Session } from '../../common/decorators/session.decorator.js';
 import type { ActiveSession } from '../../common/types/session.types.js';
 import { SystemAdminService } from './system-admin.service.js';
+import { AbuseDetectionService } from '../../common/abuse-detection/abuse-detection.service.js';
 
 const MAX_PAGE_LIMIT = 100;
 
@@ -30,12 +33,29 @@ function parsePagination(
 @Controller('system-admin')
 @UseGuards(AuthGuard)
 export class SystemAdminController {
-  constructor(private readonly service: SystemAdminService) {}
+  constructor(
+    private readonly service: SystemAdminService,
+    private readonly abuseDetectionService: AbuseDetectionService,
+  ) {}
 
   // Any authenticated user can check their own admin status
   @Get('me')
   async getMyStatus(@Session() session: ActiveSession) {
     return { isSystemAdmin: session.isSystemAdmin };
+  }
+
+  // Any authenticated user can clear their own abuse block (self-service recovery)
+  @Delete('abuse/me')
+  async clearMyAbuseBlock(
+    @Session() session: ActiveSession,
+    @Req() req: Request,
+  ) {
+    const ip = this.extractIp(req);
+    await Promise.all([
+      this.abuseDetectionService.unblock(session.user.id),
+      this.abuseDetectionService.unblock(ip),
+    ]);
+    return { cleared: true };
   }
 
   // Active announcements — any authenticated user can fetch them
@@ -220,5 +240,13 @@ export class SystemAdminController {
   async removeAdmin(@Param('userId') userId: string) {
     await this.service.removeSystemAdmin(userId);
     return { success: true };
+  }
+
+  private extractIp(req: Request): string {
+    const forwarded = req.headers['x-forwarded-for'];
+    if (typeof forwarded === 'string') {
+      return forwarded.split(',')[0].trim();
+    }
+    return req.ip ?? req.socket.remoteAddress ?? 'unknown';
   }
 }
