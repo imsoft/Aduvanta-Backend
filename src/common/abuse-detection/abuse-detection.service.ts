@@ -41,7 +41,7 @@ const BLOCK_THRESHOLD = 80;
  * - rate_limit_hit: user/IP hit a rate limit
  * - auth_failure: failed login attempt
  * - validation_error: sent malformed requests
- * - forbidden: tried to access resources without permission
+ * - forbidden: reserved weight (not emitted from HTTP 403 — RBAC 403s are normal)
  * - suspicious_ua: known bot/scanner user agent
  * - rapid_fire: many requests in very short window
  */

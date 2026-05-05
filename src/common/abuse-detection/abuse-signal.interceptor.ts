@@ -16,10 +16,15 @@ type ActiveSession = {
 
 /**
  * Interceptor that records abuse signals when requests result in
- * security-relevant HTTP errors (400, 403, 429).
+ * security-relevant HTTP errors (400, 429).
  *
- * This allows the AbuseDetectionService to build a risk score per user/IP
- * without requiring manual signal recording in every controller.
+ * 403 (Forbidden) is intentionally NOT recorded: most 403s in this app are
+ * normal RBAC / org-context denials (PermissionsGuard). Counting them as
+ * "forbidden" abuse signals quickly pushes the score to the block threshold
+ * (80) and locks the user or IP out of every route behind AbuseDetectionGuard.
+ *
+ * Abuse blocks still emit 403 from AbuseDetectionGuard; those should not be
+ * fed back into the score here (would amplify on every request while blocked).
  */
 @Injectable()
 export class AbuseSignalInterceptor implements NestInterceptor {
@@ -54,13 +59,6 @@ export class AbuseSignalInterceptor implements NestInterceptor {
             void this.abuseDetectionService.recordSignal({
               ...baseEvent,
               action: 'rate_limit_hit',
-            });
-          }
-
-          if (status === 403) {
-            void this.abuseDetectionService.recordSignal({
-              ...baseEvent,
-              action: 'forbidden',
             });
           }
 
