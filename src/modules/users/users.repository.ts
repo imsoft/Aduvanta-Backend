@@ -35,4 +35,16 @@ export class UsersRepository {
       .set({ image: imageUrl, updatedAt: new Date() })
       .where(eq(users.id, id));
   }
+
+  async anonymize(id: string, anonymizedEmail: string): Promise<void> {
+    await this.db
+      .update(users)
+      .set({
+        name: 'Usuario eliminado',
+        email: anonymizedEmail,
+        image: null,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, id));
+  }
 }

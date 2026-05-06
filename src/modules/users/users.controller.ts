@@ -1,6 +1,9 @@
 import {
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Post,
   UploadedFile,
   UseGuards,
@@ -27,6 +30,13 @@ export class UsersController {
   async getMe(@Session() session: ActiveSession): Promise<MeResponse> {
     const user = await this.usersService.getById(session.user.id);
     return { ...user, isSystemAdmin: session.isSystemAdmin };
+  }
+
+  @Delete('me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RateLimit('mutation')
+  async deleteAccount(@Session() session: ActiveSession): Promise<void> {
+    await this.usersService.deleteAccount(session.user.id);
   }
 
   @Post('me/avatar')

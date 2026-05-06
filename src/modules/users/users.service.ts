@@ -3,7 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { extname } from 'node:path';
 import { UsersRepository, type UserRecord } from './users.repository.js';
 import { StorageService } from '../storage/storage.service.js';
@@ -60,6 +60,22 @@ export class UsersService {
 
     const imageUrl = await this.storageService.getPresignedUrl(key, 3600);
     return { imageUrl };
+  }
+
+  async deleteAccount(userId: string): Promise<void> {
+    const user = await this.usersRepository.findById(userId);
+    if (!user) throw new NotFoundException(`User ${userId} not found`);
+
+    // Anonymize email so the address can be re-used (LFPDPPP right to erasure).
+    // We hash the original email to keep a non-reversible trace for fraud detection.
+    const hash = createHash('sha256').update(user.email).digest('hex').slice(0, 16);
+    const anonymizedEmail = `deleted-${hash}@deleted.aduvanta.invalid`;
+
+    if (user.image && user.image.startsWith('avatars/')) {
+      try { await this.storageService.delete(user.image); } catch { /* best-effort */ }
+    }
+
+    await this.usersRepository.anonymize(userId, anonymizedEmail);
   }
 
   private async resolveImage(user: UserRecord): Promise<UserWithImage> {
