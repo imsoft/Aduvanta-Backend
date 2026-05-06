@@ -28,6 +28,9 @@ lerna-debug.log*
 .settings/
 *.sublime-workspace
 
+# Claude Code (local permissions and machine-specific paths)
+.claude/settings.json
+
 # IDE - VSCode
 .vscode/*
 !.vscode/settings.json
