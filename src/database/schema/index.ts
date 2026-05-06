@@ -141,6 +141,9 @@ export * from './billing-overrides.schema';
 // IMMEX programs (manufactura, maquiladora, servicios)
 export * from './immex-programs.schema';
 
+// IMMEX inventory movements — Anexo 24 ledger
+export * from './immex-inventory.schema.js';
+
 // Customs rectifications (rectificaciones de pedimentos)
 export * from './customs-rectifications.schema';
 

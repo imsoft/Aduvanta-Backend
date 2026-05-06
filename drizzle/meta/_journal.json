@@ -148,6 +148,13 @@
       "when": 1746316800000,
       "tag": "0020_sat_blacklists_noms",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1778035856545,
+      "tag": "0021_giant_mordo",
+      "breakpoints": true
     }
   ]
 }

@@ -312,6 +312,12 @@ export const PERMISSION = {
   IMMEX_PROGRAMS_CREATE: 'immex_programs.create',
   IMMEX_PROGRAMS_UPDATE: 'immex_programs.update',
 
+  // IMMEX Inventory (Anexo 24 / Anexo 30)
+  IMMEX_INVENTORY_READ: 'immex_inventory.read',
+  IMMEX_INVENTORY_CREATE: 'immex_inventory.create',
+  IMMEX_INVENTORY_UPDATE: 'immex_inventory.update',
+  IMMEX_REPORTS_READ: 'immex_reports.read',
+
   // Customs Rectifications
   CUSTOMS_RECTIFICATIONS_READ: 'customs_rectifications.read',
   CUSTOMS_RECTIFICATIONS_CREATE: 'customs_rectifications.create',

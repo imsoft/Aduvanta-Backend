@@ -17,13 +17,17 @@ import { PERMISSION } from '../permissions/permission.codes.js';
 import { Session } from '../../common/decorators/session.decorator.js';
 import type { ActiveSession } from '../../common/types/session.types.js';
 import { ImmexProgramsService } from './immex-programs.service.js';
+import { ImmexInventoryService, type RecordMovementDto } from './immex-inventory.service.js';
 import { CreateImmexProgramDto } from './dto/create-immex-program.dto.js';
 import { ListImmexProgramsDto } from './dto/list-immex-programs.dto.js';
 
 @Controller('immex-programs')
 @UseGuards(AuthGuard, PermissionsGuard)
 export class ImmexProgramsController {
-  constructor(private readonly service: ImmexProgramsService) {}
+  constructor(
+    private readonly service: ImmexProgramsService,
+    private readonly inventoryService: ImmexInventoryService,
+  ) {}
 
   @Get()
   @RequirePermission(PERMISSION.IMMEX_PROGRAMS_READ)
@@ -118,6 +122,48 @@ export class ImmexProgramsController {
       organizationId,
     );
     return { deleted: true };
+  }
+
+  // --- Inventory (Anexo 24) ---
+
+  @Post(':id/inventory/movements')
+  @RequirePermission(PERMISSION.IMMEX_INVENTORY_CREATE)
+  async recordMovement(
+    @Param('id') programId: string,
+    @Session() session: ActiveSession,
+    @Headers('x-organization-id') organizationId: string,
+    @Body() dto: RecordMovementDto,
+  ) {
+    return this.inventoryService.recordMovement(programId, organizationId, session.user.id, dto);
+  }
+
+  @Get(':id/inventory/movements')
+  @RequirePermission(PERMISSION.IMMEX_INVENTORY_READ)
+  async listMovements(
+    @Param('id') programId: string,
+    @Headers('x-organization-id') organizationId: string,
+    @Query('limit') limit = '50',
+    @Query('offset') offset = '0',
+  ) {
+    return this.inventoryService.listMovements(programId, organizationId, +limit, +offset);
+  }
+
+  @Get(':id/inventory/balance')
+  @RequirePermission(PERMISSION.IMMEX_INVENTORY_READ)
+  async getBalance(
+    @Param('id') programId: string,
+    @Headers('x-organization-id') organizationId: string,
+  ) {
+    return this.inventoryService.getBalance(programId, organizationId);
+  }
+
+  @Get(':id/inventory/pending-returns')
+  @RequirePermission(PERMISSION.IMMEX_INVENTORY_READ)
+  async getPendingReturns(
+    @Param('id') programId: string,
+    @Headers('x-organization-id') organizationId: string,
+  ) {
+    return this.inventoryService.getPendingReturns(programId, organizationId);
   }
 
   @Post(':id/machinery')
