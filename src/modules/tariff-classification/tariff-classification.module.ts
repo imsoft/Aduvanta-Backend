@@ -13,6 +13,6 @@ import { TariffClassificationController } from './tariff-classification.controll
     PermissionsGuard,
   ],
   controllers: [TariffClassificationController],
-  exports: [TariffClassificationService],
+  exports: [TariffClassificationService, TariffClassificationRepository],
 })
 export class TariffClassificationModule {}

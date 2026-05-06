@@ -7,6 +7,7 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+import { randomUUID } from 'crypto';
 import { AuthGuard } from '../../common/guards/auth.guard.js';
 import { PermissionsGuard } from '../../common/guards/permissions.guard.js';
 import { Session } from '../../common/decorators/session.decorator.js';
@@ -23,7 +24,11 @@ import { AbuseDetectionGuard } from '../../common/abuse-detection/abuse-detectio
 import { AiSearchService } from './ai-search.service.js';
 import { AiSignalsService } from './ai-signals.service.js';
 import { AiSummariesService } from './ai-summaries.service.js';
+import { TariffClassifierService } from './tariff-classifier.service.js';
+import { AiCopilotService } from './ai-copilot.service.js';
 import { CreateAiSearchQueryDto } from './dto/create-ai-search-query.dto.js';
+import { ClassifyTariffDto } from './dto/classify-tariff.dto.js';
+import { CopilotMessageDto } from './dto/copilot-message.dto.js';
 
 @RateLimit('ai')
 @Controller('ai')
@@ -40,6 +45,8 @@ export class AiController {
     private readonly aiSignalsService: AiSignalsService,
     private readonly aiSummariesService: AiSummariesService,
     private readonly auditLogsService: AuditLogsService,
+    private readonly tariffClassifierService: TariffClassifierService,
+    private readonly aiCopilotService: AiCopilotService,
   ) {}
 
   @Post('search')
@@ -119,5 +126,47 @@ export class AiController {
     });
 
     return { operationId, signals };
+  }
+
+  @Post('tariff/classify')
+  @Idempotent(60000)
+  @RequirePermission(PERMISSION.AI_TARIFF_CLASSIFY)
+  async classifyTariff(
+    @Headers('x-organization-id') organizationId: string,
+    @Session() session: ActiveSession,
+    @Body() dto: ClassifyTariffDto,
+  ) {
+    const result = await this.tariffClassifierService.classify(dto.description);
+
+    await this.auditLogsService.log({
+      organizationId,
+      actorId: session.user.id,
+      action: AUDIT_ACTION.AI_QUERY_EXECUTED,
+      resource: 'tariff_classifier',
+      resourceId: organizationId,
+      metadata: { description: dto.description, fraction: result.fraction, confidence: result.confidence },
+    });
+
+    return result;
+  }
+
+  @Post('copilot/message')
+  @RequirePermission(PERMISSION.AI_COPILOT)
+  async copilotMessage(
+    @Headers('x-organization-id') organizationId: string,
+    @Body() dto: CopilotMessageDto,
+  ) {
+    const sessionId = dto.sessionId ?? randomUUID();
+    return this.aiCopilotService.sendMessage(organizationId, sessionId, dto.message);
+  }
+
+  @Get('copilot/sessions/:sessionId/history')
+  @RequirePermission(PERMISSION.AI_COPILOT)
+  async copilotHistory(
+    @Headers('x-organization-id') organizationId: string,
+    @Param('sessionId') sessionId: string,
+  ) {
+    const history = await this.aiCopilotService.getHistory(organizationId, sessionId);
+    return { sessionId, history };
   }
 }

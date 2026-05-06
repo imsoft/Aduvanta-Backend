@@ -71,6 +71,7 @@ import { CustomsPatentsModule } from './modules/customs-patents/customs-patents.
 import { TradeAgreementsModule } from './modules/trade-agreements/trade-agreements.module.js';
 import { SatBlacklistsModule } from './modules/sat-blacklists/sat-blacklists.module.js';
 import { NomsModule } from './modules/noms/noms.module.js';
+import { EventsModule } from './modules/events/events.module.js';
 
 @Module({
   imports: [
@@ -180,6 +181,7 @@ import { NomsModule } from './modules/noms/noms.module.js';
     TradeAgreementsModule,
     SatBlacklistsModule,
     NomsModule,
+    EventsModule,
     HealthModule,
   ],
   providers: [],

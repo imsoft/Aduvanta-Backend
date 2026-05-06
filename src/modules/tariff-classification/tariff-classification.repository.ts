@@ -340,6 +340,29 @@ export class TariffClassificationRepository {
       .orderBy(customsOffices.sortOrder, customsOffices.code);
   }
 
+  async searchFractionsForRag(
+    query: string,
+    limit: number,
+  ): Promise<TariffFractionRecord[]> {
+    const pattern = `%${query}%`;
+    // Hybrid: FTS rank + ilike fallback, sorted by relevance
+    const rows = await this.db.execute(sql`
+      SELECT f.*,
+             ts_rank(
+               to_tsvector('spanish', f.description),
+               plainto_tsquery('spanish', ${query})
+             ) AS _rank
+      FROM tariff_fractions f
+      WHERE
+        to_tsvector('spanish', f.description) @@ plainto_tsquery('spanish', ${query})
+        OR f.code ILIKE ${pattern}
+        OR f.description ILIKE ${pattern}
+      ORDER BY _rank DESC, f.code ASC
+      LIMIT ${limit}
+    `);
+    return rows.rows as TariffFractionRecord[];
+  }
+
   async findPreferencesByFraction(fractionId: string): Promise<
     Array<{
       preference: TariffAgreementPreferenceRecord;

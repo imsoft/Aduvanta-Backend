@@ -111,6 +111,9 @@ export const PERMISSION = {
   AI_SEARCH: 'ai.search',
   AI_GENERATE_SUMMARY: 'ai.generate_summary',
   AI_VIEW_SIGNALS: 'ai.view_signals',
+  AI_TARIFF_CLASSIFY: 'ai.tariff_classify',
+  AI_DOCUMENT_EXTRACT: 'ai.document_extract',
+  AI_COPILOT: 'ai.copilot',
 
   // Billing / SaaS plans
   BILLING_READ: 'billing.read',
