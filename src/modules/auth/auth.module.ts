@@ -38,10 +38,82 @@ import { BETTER_AUTH } from './auth.constants.js';
           .map((o) => o.trim())
           .filter(Boolean);
 
+        const { twoFactor, haveIBeenPwned } = await import('better-auth/plugins');
+
         return betterAuth({
           database: pool,
           baseURL: betterAuthUrl,
           secret: config.get('BETTER_AUTH_API_KEY'),
+          appName: 'Aduvanta',
+          session: {
+            expiresIn: 60 * 60 * 24 * 7,   // 7 days absolute
+            updateAge: 60 * 60 * 24,         // refresh cookie after 24h of activity
+            cookieCache: {
+              enabled: true,
+              maxAge: 60 * 5,               // 5-min client-side cache
+            },
+          },
+          plugins: [
+            twoFactor({
+              issuer: 'Aduvanta',
+              totpOptions: { period: 30, digits: 6 },
+              skipVerificationOnEnable: false,
+            }),
+            haveIBeenPwned(),
+          ],
+          databaseHooks: {
+            session: {
+              create: {
+                after: async (session) => {
+                  // Structured security log — shipped to Sentry/log aggregator
+                  // Not in audit_logs (org-scoped) since login has no org context yet
+                  console.log(
+                    JSON.stringify({
+                      level: 'info',
+                      security_event: 'auth.login',
+                      userId: session.userId,
+                      sessionId: session.id,
+                      ipAddress: (session as Record<string, unknown>).ipAddress,
+                      userAgent: (session as Record<string, unknown>).userAgent,
+                      time: new Date().toISOString(),
+                    }),
+                  );
+                },
+              },
+              delete: {
+                after: async (session) => {
+                  console.log(
+                    JSON.stringify({
+                      level: 'info',
+                      security_event: 'auth.logout',
+                      userId: (session as Record<string, unknown>).userId,
+                      sessionId: (session as Record<string, unknown>).id ?? session,
+                      time: new Date().toISOString(),
+                    }),
+                  );
+                },
+              },
+            },
+            user: {
+              update: {
+                after: async (user) => {
+                  // Fires on any user update; we can't distinguish password-change
+                  // from profile update here without inspecting the diff.
+                  // Hooks at this level give us at least a user-update trail.
+                  if ((user as Record<string, unknown>).password) {
+                    console.log(
+                      JSON.stringify({
+                        level: 'warn',
+                        security_event: 'auth.password_changed',
+                        userId: user.id,
+                        time: new Date().toISOString(),
+                      }),
+                    );
+                  }
+                },
+              },
+            },
+          },
           secondaryStorage: {
             get: async (key) => {
               try {

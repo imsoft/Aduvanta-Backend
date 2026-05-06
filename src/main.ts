@@ -96,6 +96,36 @@ async function bootstrap(): Promise<void> {
     .getInstance() as express.Application;
   expressInstance.set('trust proxy', 1);
 
+  // --- Password complexity — runs before Better Auth hashes ---
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const url = req.originalUrl;
+    const needsComplexity =
+      (url.includes('/sign-up/email') || url.includes('/change-password') || url.includes('/reset-password')) &&
+      req.method === 'POST';
+
+    if (!needsComplexity) { next(); return; }
+
+    const body = req.body as { password?: string; newPassword?: string } | undefined;
+    const password = body?.newPassword ?? body?.password;
+
+    if (!password) { next(); return; }
+
+    const errors: string[] = [];
+    if (!/[A-Z]/.test(password)) errors.push('at least one uppercase letter');
+    if (!/[a-z]/.test(password)) errors.push('at least one lowercase letter');
+    if (!/[0-9]/.test(password)) errors.push('at least one number');
+    if (!/[^A-Za-z0-9]/.test(password)) errors.push('at least one special character');
+
+    if (errors.length > 0) {
+      res.status(400).json({
+        message: `Password must contain ${errors.join(', ')}.`,
+        code: 'PASSWORD_TOO_WEAK',
+      });
+      return;
+    }
+    next();
+  });
+
   // --- Auth rate limiter + account lockout (Redis-backed) ---
   const LOCKOUT_THRESHOLD = 5;
   const LOCKOUT_WINDOW_MS = 15 * 60_000; // 15 minutes

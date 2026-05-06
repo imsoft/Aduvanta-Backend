@@ -1,4 +1,13 @@
 export const AUDIT_ACTION = {
+  // Auth / Security
+  AUTH_LOGIN: 'auth.login',
+  AUTH_LOGOUT: 'auth.logout',
+  AUTH_PASSWORD_CHANGED: 'auth.password_changed',
+  AUTH_PASSWORD_RESET_REQUESTED: 'auth.password_reset_requested',
+  AUTH_2FA_ENABLED: 'auth.2fa_enabled',
+  AUTH_2FA_DISABLED: 'auth.2fa_disabled',
+  AUTH_SESSION_REVOKED: 'auth.session_revoked',
+
   // Organizations
   ORGANIZATION_CREATED: 'organization.created',
   ORGANIZATION_UPDATED: 'organization.updated',
